@@ -88,11 +88,26 @@ export async function fetchJson(url, options = {}) {
         }
 
         if (!response.ok) {
-          const body = await response.text().catch(() => "");
-
-          throw new Error(
-            `Wikimedia returned HTTP ${response.status}: ${body.slice(0, 200)}`
+          const error = new Error(
+            response.status === 404
+              ? "The requested Wikimedia resource was not found."
+              : response.status === 429
+                ? "Wikimedia rate limit reached. Please try again later."
+                : "The Wikimedia data source is temporarily unavailable."
           );
+
+          if (response.status === 404) {
+            error.status = 404;
+            error.code = "NOT_FOUND";
+          } else if (response.status === 429) {
+            error.status = 429;
+            error.code = "RATE_LIMITED";
+          } else {
+            error.status = 502;
+            error.code = "UPSTREAM_ERROR";
+          }
+
+          throw error;
         }
 
         return await response.json();
