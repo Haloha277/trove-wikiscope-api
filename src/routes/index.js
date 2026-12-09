@@ -89,11 +89,13 @@ router.get("/health", (req, res) => {
     status: "healthy",
     timestamp: new Date().toISOString(),
     cache: cacheStatus(),
+    // This lightweight health check does not make upstream network calls.
+    // "not_checked" avoids claiming that external services are currently reachable.
     sources: {
-      wikipedia: "available",
-      commons: "available",
-      wikidata: "available",
-      analytics: "available"
+      wikipedia: "not_checked",
+      commons: "not_checked",
+      wikidata: "not_checked",
+      analytics: "not_checked"
     }
   });
 });
