@@ -68,11 +68,22 @@ async function actionRequest(lang, params) {
 
 function assertWikiResponse(data) {
   if (data?.error) {
+    const upstreamCode = String(data.error.code || "WIKIMEDIA_ERROR");
+    const notFoundCodes = new Set([
+      "missingtitle",
+      "nosuchpageid",
+      "missingcontent"
+    ]);
+    const isNotFound = notFoundCodes.has(upstreamCode);
+
     const error = new Error(
-      data.error.info || "Wikimedia API error"
+      isNotFound
+        ? "The requested Wikimedia resource was not found."
+        : "The Wikimedia data source could not complete the request."
     );
 
-    error.code = data.error.code || "WIKIMEDIA_ERROR";
+    error.status = isNotFound ? 404 : 502;
+    error.code = isNotFound ? "NOT_FOUND" : "WIKIMEDIA_ERROR";
     throw error;
   }
 

@@ -18,7 +18,7 @@ knowledge sources.
 
 ## Technology
 
-- Node.js 20+
+- Node.js 22.12+
 - Express
 - Vercel Serverless Functions
 - Upstash Redis (optional)
@@ -98,6 +98,13 @@ Pageviews parameters:
 Discovery parameters:
 - lang
 - date=YYYY-MM-DD
+
+## Health endpoint
+
+`GET /api/health` checks the API process and reports cache configuration.
+Its `sources` fields are `not_checked`: the endpoint does not actively
+probe Wikipedia, Commons, Wikidata, or Wikimedia Analytics. A successful
+health response therefore does not guarantee upstream availability.
 
 ## Cache
 
