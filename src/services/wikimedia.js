@@ -98,23 +98,32 @@ export async function getLanguages() {
       const matrix = data.sitematrix || {};
       const languages = [];
 
-      for (const [key, group] of Object.entries(matrix)) {
-        if (key === "count" || !group) continue;
-
-        for (const site of group.site || []) {
-          if (
-            site.code &&
-            site.url &&
-            site.url.includes("wikipedia.org")
-          ) {
-            languages.push({
-              code: site.code,
-              url: site.url,
-              name: group.name || site.code,
-              project: "wikipedia"
-            });
-          }
+      for (const group of Object.values(matrix)) {
+        if (
+          !group ||
+          typeof group !== "object" ||
+          typeof group.code !== "string" ||
+          !Array.isArray(group.site)
+        ) {
+          continue;
         }
+
+        const wikipediaSite = group.site.find(site =>
+          site &&
+          site.code === "wiki" &&
+          typeof site.url === "string" &&
+          /^https:\/\/[a-z0-9-]+\.wikipedia\.org$/i.test(site.url) &&
+          site.closed === undefined
+        );
+
+        if (!wikipediaSite) continue;
+
+        languages.push({
+          code: group.code,
+          url: wikipediaSite.url,
+          name: group.name || group.code,
+          project: "wikipedia"
+        });
       }
 
       const unique = [
@@ -641,7 +650,7 @@ export async function getEntityRelations(entityId) {
       ];
 
       const values = properties
-        .map(id => `wd:${id}`)
+        .map(id => `wdt:${id}`)
         .join(" ");
 
       const query = `
